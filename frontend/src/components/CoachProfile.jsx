@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import './CoachProfile.css'
+import DatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
 
 function CoachProfile() {
     const { id } = useParams()
@@ -18,11 +20,60 @@ function CoachProfile() {
     const [selectedCoachCourse, setSelectedCoachCourse] = useState('')
     const [availabilities, setAvailabilities] = useState([])
     const [selectedDate, setSelectedDate] = useState('')
+    const [currentMonth, setCurrentMonth] = useState(new Date())
     const [selectedAvailability, setSelectedAvailability] = useState('')
     const [comment, setComment] = useState('')
     const [bookingLoading, setBookingLoading] = useState(false)
     const [bookingMessage, setBookingMessage] = useState('')
     const [bookingError, setBookingError] = useState('')
+    const [selectedPoolId, setSelectedPoolId] = useState('')
+    const [courseAvailabilities, setCourseAvailabilities] = useState([])
+
+    const selectedCourse = coachCourses.find(
+        item => String(item.id) === String(selectedCoachCourse)
+    )
+
+    // Get unique pools available for the selected course
+
+    const availablePools = [
+        ...new Map(
+            courseAvailabilities
+                .filter(item => item.pool?.id)
+                .map(item => [item.pool.id, item.pool])
+        ).values()
+    ]
+    // Load availabilities for the selected pool
+
+    useEffect(() => {
+        async function fetchPoolAvailabilities() {
+            if (!selectedPoolId || !selectedCourse) {
+                setAvailabilities([])
+                setSelectedAvailability('')
+                return
+            }
+
+            try {
+                setAvailabilities([])
+                setSelectedAvailability('')
+
+                const response = await fetch(
+                    `/api/availabilities/coach/${id}/course/${selectedCourse.course.id}/pool/${selectedPoolId}`
+                )
+
+                if (!response.ok) {
+                    throw new Error('Unable to load pool availabilities.')
+                }
+
+                const data = await response.json()
+                setAvailabilities(data.filter(item => item.active))
+            } catch (error) {
+                console.error('Error loading pool availabilities:', error)
+                setBookingError('Unable to load available time slots.')
+            }
+        }
+
+        fetchPoolAvailabilities()
+    }, [selectedPoolId, selectedCourse, id])
 
     // Load coach profile
     useEffect(() => {
@@ -71,6 +122,8 @@ function CoachProfile() {
     useEffect(() => {
         async function fetchAvailabilities() {
             if (!selectedCoachCourse) {
+                setCourseAvailabilities([])
+                setSelectedPoolId('')
                 setAvailabilities([])
                 return
             }
@@ -82,6 +135,8 @@ function CoachProfile() {
             if (!selected) return
 
             try {
+                setCourseAvailabilities([])
+                setSelectedPoolId('')
                 setAvailabilities([])
                 setSelectedAvailability('')
 
@@ -95,7 +150,7 @@ function CoachProfile() {
 
                 const data = await response.json()
 
-                setAvailabilities(data.filter(item => item.active))
+                setCourseAvailabilities(data.filter(item => item.active))
             } catch (error) {
                 console.error('Error loading availabilities:', error)
                 setBookingError('Unable to load available time slots.')
@@ -104,10 +159,6 @@ function CoachProfile() {
 
         fetchAvailabilities()
     }, [selectedCoachCourse, coachCourses, id])
-
-    const selectedCourse = coachCourses.find(
-        item => String(item.id) === String(selectedCoachCourse)
-    )
 
     // Return dates that match the coach's weekly availability
     function getAvailableDates() {
@@ -199,8 +250,8 @@ function CoachProfile() {
             return
         }
 
-        if (!selectedCourse || !selectedDate || !selectedAvailability) {
-            setBookingError('Please select a course, date and time.')
+        if (!selectedCourse || !selectedPoolId || !selectedDate || !selectedAvailability) {
+            setBookingError('Please select a course, pool, date and time.')
             return
         }
 
@@ -216,6 +267,7 @@ function CoachProfile() {
         const bookingData = {
             coachId: Number(id),
             courseId: selectedCourse.course.id,
+            poolId: Number(selectedPoolId),
             bookingDate: selectedDate,
             startTime: availability.startTime,
             endTime: calculateEndTime(
@@ -436,31 +488,77 @@ function CoachProfile() {
 
                         {selectedCourse && (
                             <>
-                                <label htmlFor="booking-date">
-                                    Select a date
-                                </label>
+                                <label htmlFor="booking-pool">Select a pool</label>
 
                                 <select
-                                    id="booking-date"
-                                    value={selectedDate}
+                                    id="booking-pool"
+                                    value={selectedPoolId}
                                     onChange={event => {
-                                        setSelectedDate(event.target.value)
+                                        setSelectedPoolId(event.target.value)
+                                        setSelectedDate('')
                                         setSelectedAvailability('')
                                         setBookingError('')
                                     }}
                                     required
                                 >
-                                    <option value="">Choose a date</option>
+                                    <option value="">Choose a pool</option>
 
-                                    {availableDates.map(date => (
-                                        <option
-                                            key={date.value}
-                                            value={date.value}
-                                        >
-                                            {date.label}
+                                    {availablePools.map(pool => (
+                                        <option key={pool.id} value={pool.id}>
+                                            {pool.name} — {pool.city}
                                         </option>
                                     ))}
                                 </select>
+                            </>
+                        )}
+
+                        {selectedCourse && selectedPoolId &&  (
+                            <>
+
+                                <label htmlFor="booking-date">
+                                    Select a date
+                                </label>
+
+                                <DatePicker
+                                    id="booking-date"
+                                    className="booking-date-picker"
+                                    selected={
+                                        selectedDate
+                                            ? new Date(selectedDate + 'T00:00:00')
+                                            : null
+                                    }
+                                    onChange={date => {
+                                        if (!date) {
+                                            setSelectedDate('')
+                                            setSelectedAvailability('')
+                                            return
+                                        }
+
+                                        const year = date.getFullYear()
+                                        const month = String(date.getMonth() + 1).padStart(2, '0')
+                                        const day = String(date.getDate()).padStart(2, '0')
+
+                                        setSelectedDate(`${year}-${month}-${day}`)
+                                        setSelectedAvailability('')
+                                        setBookingError('')
+                                    }}
+                                    filterDate={date => {
+                                        const year = date.getFullYear()
+                                        const month = String(date.getMonth() + 1).padStart(2, '0')
+                                        const day = String(date.getDate()).padStart(2, '0')
+                                        const value = `${year}-${month}-${day}`
+
+                                        return availableDates.some(item => item.value === value)
+                                    }}
+                                    minDate={new Date()}
+                                    dateFormat="dd/MM/yyyy"
+                                    placeholderText="Choose a date"
+                                    showMonthDropdown
+                                    showYearDropdown
+                                    dropdownMode="select"
+                                    required
+                                />
+
                             </>
                         )}
 

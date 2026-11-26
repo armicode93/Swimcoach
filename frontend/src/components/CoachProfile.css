@@ -143,6 +143,20 @@
     font-size: 15px;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
+.coach-profile .booking-section .booking-date-picker {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 15px;
+    border: 1px solid #d8e2e9;
+    border-radius: 9px;
+    background-color: #f9fbfc;
+    color: #243b53;
+    font-family: inherit;
+    font-size: 15px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
 
 .coach-profile .booking-section select:focus,
 .coach-profile .booking-section textarea:focus {
@@ -254,4 +268,5 @@
     .coach-profile .booking-section h2 {
         font-size: 24px;
     }
+
 }

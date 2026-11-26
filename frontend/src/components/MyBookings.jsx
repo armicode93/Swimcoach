@@ -12,6 +12,7 @@ function MyBookings() {
     const [error, setError] = useState('')
     const [deletingId, setDeletingId] = useState(null)
 
+
     async function fetchBookings() {
         try {
             setError('')
