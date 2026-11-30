@@ -1,3 +1,83 @@
+
+/* ==============================
+   SWIMCOACH - GLOBAL THEME
+================================ */
+
+:root {
+  --primary: #073B5B;
+  --secondary: #087EA4;
+  --accent: #38D5E8;
+
+  --background: #F4F8FA;
+  --surface: #FFFFFF;
+
+  --text-primary: #123047;
+  --text-secondary: #64748B;
+
+  --border: #D8E2E9;
+
+  --radius: 12px;
+}
+
+/* ==============================
+   GLOBAL STYLES
+================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: 'Inter', Arial, sans-serif;
+  background-color: var(--background);
+  color: var(--text-primary);
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* GLOBAL BUTTON STYLE */
+
+button,
+.hero-button {
+  border: none;
+  border-radius: var(--radius);
+  background-color: var(--secondary);
+  color: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+button:hover,
+.hero-button:hover {
+  background-color: var(--primary);
+  transform: translateY(-1px);
+}
+/* GLOBAL TYPOGRAPHY */
+
+h1,
+h2,
+h3 {
+  color: var(--primary);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+p {
+  line-height: 1.6;
+}
+
+img {
+  max-width: 100%;
+}
 .counter {
   font-size: 16px;
   padding: 5px 10px;

@@ -1,0 +1,261 @@
+/* HOMEPAGE */
+
+.home-page {
+    width: 100%;
+    overflow: hidden;
+}
+
+/* HERO SECTION */
+
+.home-hero {
+    position: relative;
+    min-height: 580px;
+    display: flex;
+    align-items: center;
+    padding: 80px 8%;
+    background-color: var(--primary);
+    color: white;
+}
+.home-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+.home-hero-content h1 {
+    max-width: 600px;
+    margin-bottom: 20px;
+    color: #FFFFFF;
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.1;
+}
+.home-hero-content p {
+    max-width: 520px;
+    margin-bottom: 30px;
+    color: #E2F3F8;
+    font-size: 18px;
+    line-height: 1.7;
+}
+.home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+}
+.home-hero-actions .hero-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 180px;
+    padding: 15px 26px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.home-hero-actions .hero-button:hover {
+    transform: translateY(-3px);
+}
+
+.home-hero-actions .hero-button-primary {
+    background-color: var(--accent);
+    color: var(--primary);
+}
+
+.home-hero-actions .hero-button-secondary {
+    background-color: transparent;
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+}
+
+.home-hero-actions .hero-button-secondary:hover {
+    background-color: #FFFFFF;
+    color: var(--primary);
+}
+.home-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+            90deg,
+            rgba(7, 59, 91, 0.95) 0%,
+            rgba(7, 59, 91, 0.75) 45%,
+            rgba(7, 59, 91, 0.15) 100%
+    );
+    z-index: 1;
+}
+.home-hero {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-image: url('/images/hero-swimming.png');
+}
+/* DISCOVERY SECTION */
+
+.home-discovery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+    max-width: 1200px;
+    margin: 80px auto;
+    padding: 0 25px;
+}
+
+.discovery-card {
+    overflow: hidden;
+    background-color: var(--surface);
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(7, 59, 91, 0.10);
+}
+.discovery-card img {
+    display: block;
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+}
+.discovery-card-content {
+    padding: 28px;
+}
+
+.discovery-card-content h2 {
+    margin: 0 0 12px;
+    color: var(--primary);
+    font-size: 26px;
+}
+
+.discovery-card-content p {
+    margin-bottom: 22px;
+    color: var(--text-secondary);
+    font-size: 16px;
+}
+.discovery-card-content .hero-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    border-radius: 8px;
+    background-color: var(--secondary);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.discovery-card-content .hero-button:hover {
+    background-color: var(--primary);
+    transform: translateY(-2px);
+}
+/* RESPONSIVE DISCOVERY SECTION, For phones, tablet ecc */
+
+/* HOW IT WORKS SECTION */
+
+.how-it-works {
+    max-width: 1200px;
+    margin: 90px auto;
+    padding: 0 25px;
+}
+
+.how-it-works-header {
+    margin-bottom: 45px;
+    text-align: center;
+}
+
+.how-it-works-header h2 {
+    margin-bottom: 12px;
+    color: var(--primary);
+    font-size: 36px;
+    font-weight: 800;
+}
+
+.how-it-works-header p {
+    color: var(--text-secondary);
+    font-size: 17px;
+}
+
+.steps-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.step-card {
+    padding: 32px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(7, 59, 91, 0.10);
+}
+
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    margin-bottom: 20px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: var(--primary);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.step-card h3 {
+    margin-bottom: 12px;
+    color: var(--primary);
+    font-size: 21px;
+}
+
+.step-card p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .home-discovery {
+        grid-template-columns: 1fr;
+        margin: 50px auto;
+        padding: 0 18px;
+        gap: 25px;
+    }
+
+    .discovery-card img {
+        height: 230px;
+    }
+
+    .discovery-card-content {
+        padding: 22px;
+    }
+
+    .how-it-works {
+        margin: 60px auto;
+        padding: 0 18px;
+    }
+
+    .how-it-works-header h2 {
+        font-size: 28px;
+    }
+
+    .steps-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .step-card {
+        padding: 25px;
+    }
+}

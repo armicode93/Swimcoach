@@ -3,10 +3,7 @@ package com.SwimcoachPlatform.coach.service;
 
 import com.SwimcoachPlatform.coach.dto.BookingDTO;
 import com.SwimcoachPlatform.coach.entity.*;
-import com.SwimcoachPlatform.coach.repository.BookingRepository;
-import com.SwimcoachPlatform.coach.repository.CourseRepository;
-import com.SwimcoachPlatform.coach.repository.UserRepository;
-import com.SwimcoachPlatform.coach.repository.CoachRepository;
+import com.SwimcoachPlatform.coach.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,15 +19,16 @@ public class BookingService {
     private final CoachRepository coachRepository;
     private final CourseRepository courseRepository;
     private final AvailabilityService availabilityService;
+    private final PoolRepository poolRepository;
 
     @Autowired
-    public BookingService(BookingRepository bookingRepository, UserRepository userRepository, CoachRepository coachRepository, CourseRepository courseRepository, AvailabilityService availabilityService) {
+    public BookingService(BookingRepository bookingRepository, UserRepository userRepository, CoachRepository coachRepository, CourseRepository courseRepository, AvailabilityService availabilityService, PoolRepository poolRepository) {
         this.bookingRepository = bookingRepository;
         this.userRepository = userRepository;
         this.coachRepository = coachRepository;
         this.courseRepository = courseRepository;
         this.availabilityService = availabilityService;
-
+        this.poolRepository = poolRepository;
     }
 
     // POST
@@ -55,9 +53,12 @@ public class BookingService {
         Course course = courseRepository.findById(bookingDTO.getCourseId())
                 .orElseThrow(() -> new RuntimeException("Course not found"));
 
+        Pool pool = poolRepository.findById(bookingDTO.getPoolId())
+                .orElseThrow(() -> new RuntimeException("Pool not found"));
+
 
         // 3. Check coach availability
-        validateCoachAvailability(coach, course, bookingDTO);
+        validateCoachAvailability(coach, course, pool, bookingDTO);
 
 // 4. Check overlapping bookings
         validateNoOverlappingBooking(coach.getId(), bookingDTO, null);
@@ -68,12 +69,14 @@ public class BookingService {
         booking.setUser(user);
         booking.setCoach(coach);
         booking.setCourse(course);
+        booking.setPool(pool);
 
         booking.setBookingDate(bookingDTO.getBookingDate());
         booking.setStartTime(bookingDTO.getStartTime());
         booking.setEndTime(bookingDTO.getEndTime());
         booking.setComment(bookingDTO.getComment());
         booking.setStatus(BookingStatus.PENDING);
+
 
         booking.setCreatedAt(LocalDateTime.now());
 
@@ -130,7 +133,11 @@ public class BookingService {
         Course course = courseRepository.findById(bookingDTO.getCourseId())
                 .orElseThrow(() -> new RuntimeException("Course not found"));
 
-        validateCoachAvailability(coach, course, bookingDTO);
+        Pool pool = poolRepository.findById(bookingDTO.getPoolId())
+                .orElseThrow(() -> new RuntimeException("Pool not found"));
+
+
+        validateCoachAvailability(coach, course, pool, bookingDTO);
 
         validateNoOverlappingBooking(
                 coach.getId(),
@@ -160,11 +167,16 @@ public class BookingService {
     }
 
     private void validateCoachAvailability(
-            Coach coach, Course course, BookingDTO bookingDTO) {
+            Coach coach,
+            Course course,
+            Pool pool,
+            BookingDTO bookingDTO) {
 
         List<Availability> availabilities =
-                availabilityService.getAvailabilityByCoachAndCourse(
-                        coach.getId(), course.getId()
+                availabilityService.getAvailabilityByCoachCourseAndPool(
+                        coach.getId(),
+                        course.getId(),
+                        pool.getId()
                 );
 
         DayOfWeek bookingDay = DayOfWeek.valueOf(
@@ -179,11 +191,10 @@ public class BookingService {
 
         if (!available) {
             throw new IllegalArgumentException(
-                    "The coach is not available at the selected time."
+                    "The coach is not available at the selected time and pool."
             );
         }
     }
-
     private void validateNoOverlappingBooking(
             Long coachId, BookingDTO bookingDTO, Long excludedBookingId) {
 

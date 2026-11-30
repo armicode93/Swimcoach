@@ -12,6 +12,8 @@ public class AvailabilityDTO {
 
     private Long coachId;
     private Long courseId;
+    private Long poolId;
+
     private DayOfWeek dayOfWeek;
     private LocalTime startTime;
     private LocalTime endTime;

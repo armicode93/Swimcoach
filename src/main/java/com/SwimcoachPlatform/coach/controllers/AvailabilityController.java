@@ -52,16 +52,33 @@ public class AvailabilityController {
 
 
     // PUT: modifica una disponibilità
-    @PutMapping("/{id}")
-    public Availability updateAvailability(@PathVariable Long id,
-                                           @RequestBody Availability availability) {
 
-        return availabilityService.updateAvailability(id, availability);
+    @PutMapping("/{id}")
+    public Availability updateAvailability(
+            @PathVariable Long id,
+            @RequestBody AvailabilityDTO availabilityDTO
+    ) {
+        return availabilityService.updateAvailability(id, availabilityDTO);
     }
+
 
     // DELETE: elimina una disponibilità
     @DeleteMapping("/{id}")
     public void deleteAvailability(@PathVariable Long id) {
         availabilityService.deleteAvailability(id);
+    }
+
+
+    @GetMapping("/coach/{coachId}/course/{courseId}/pool/{poolId}")
+    public List<Availability> getAvailabilityByCoachCourseAndPool(
+            @PathVariable Long coachId,
+            @PathVariable Long courseId,
+            @PathVariable Long poolId
+    ) {
+        return availabilityService.getAvailabilityByCoachCourseAndPool(
+                coachId,
+                courseId,
+                poolId
+        );
     }
 }

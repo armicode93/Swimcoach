@@ -6,6 +6,7 @@ import './Navbar.css'
 function Navbar() {
     const { isAuthenticated, logout } = useAuth()
     const [message, setMessage] = useState('')
+    const [language, setLanguage] = useState('EN')
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -23,13 +24,19 @@ function Navbar() {
             <nav className="navbar">
 
                 <div className="logo">
-                    <Link to="/">SwimCoach</Link>
+                    <Link to="/" className="logo-link">
+                        <img
+                            src="/images/logo.png"
+                            alt="SwimCoach"
+                        />
+                    </Link>
                 </div>
 
                 <div className="nav-links">
                     <Link to="/">Home</Link>
                     <Link to="/coaches">Coaches</Link>
                     <Link to="/courses">Courses</Link>
+                    <Link to="/pools">Pools</Link>
 
                     {isAuthenticated && (
                         <>
@@ -41,6 +48,25 @@ function Navbar() {
                 </div>
 
                 <div className="nav-auth">
+                    <div className="language-selector">
+                        <button
+                            type="button"
+                            className={language === 'EN' ? 'language-active' : ''}
+                            onClick={() => setLanguage('EN')}
+                        >
+                            EN
+                        </button>
+
+                        <span>|</span>
+
+                        <button
+                            type="button"
+                            className={language === 'FR' ? 'language-active' : ''}
+                            onClick={() => setLanguage('FR')}
+                        >
+                            FR
+                        </button>
+                    </div>
                     {isAuthenticated ? (
                         <button
                             type="button"

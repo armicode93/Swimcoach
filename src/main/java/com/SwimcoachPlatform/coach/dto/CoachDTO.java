@@ -3,6 +3,8 @@ package com.SwimcoachPlatform.coach.dto;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 public class CoachDTO {
@@ -25,4 +27,6 @@ public class CoachDTO {
     private String facebook;
 
     private boolean active;
+
+
 }

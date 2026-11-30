@@ -67,6 +67,11 @@ public class Booking {
     @Setter
     private Course course;
 
+    @ManyToOne
+    @JoinColumn(name = "pool_id")
+    @Getter
+    @Setter
+    private Pool pool;
 
 
 }
